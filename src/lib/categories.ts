@@ -34,28 +34,28 @@ export const WORD_CATEGORIES: WordCategory[] = [
 export const CATEGORY_GROUPS = ["Everyday", "World", "Language"] as const;
 
 const THEME_TO_CATEGORY: Record<string, string[]> = {
-  "home-rooms": ["home", "things"],
-  "home-kitchen": ["home", "food", "things"],
-  "home-chores": ["home", "actions"],
+  "home-rooms": ["home"],
+  "home-kitchen": ["home"],
+  "home-chores": ["home"],
   "outdoors-nature": ["nature"],
-  "outdoors-mountains": ["nature", "places"],
-  "outdoors-beach": ["nature", "places"],
+  "outdoors-mountains": ["nature"],
+  "outdoors-beach": ["nature"],
   "outdoors-weather": ["nature"],
   "town-city": ["places"],
   "food-grocery": ["food"],
   "food-restaurant": ["food"],
   "people-clothing": ["clothing"],
   "people-body": ["body"],
-  "people-health": ["health", "body"],
-  "people-family": ["family", "people"],
+  "people-health": ["health"],
+  "people-family": ["family"],
   "people-emotions": ["feelings"],
   "people-animals": ["animals"],
-  "work-jobs": ["work", "people"],
-  "work-tools": ["work", "things"],
-  "work-construction": ["work", "places"],
+  "work-jobs": ["work"],
+  "work-tools": ["work"],
+  "work-construction": ["work"],
   "work-school": ["school"],
-  "travel-car": ["travel", "things"],
-  "travel-airport": ["travel", "places"],
+  "travel-car": ["travel"],
+  "travel-airport": ["travel"],
 };
 
 const LEMMAS: Record<string, string[]> = {
@@ -103,15 +103,15 @@ const LEMMAS: Record<string, string[]> = {
   ],
   clothing: [
     "ropa", "camisa", "camiseta", "pantalón", "pantalones", "jean", "falda", "vestido", "traje", "chaqueta",
-    "abrigo", "jersey", "suéter", "blusa", "zapato", "zapatilla", "bota", "calcetín", "media", "sombrero",
+    "abrigo", "jersey", "suéter", "blusa", "zapato", "zapatilla", "bota", "calcetín", "sombrero",
     "gorra", "cinturón", "corbata", "bufanda", "guante", "bolsillo", "manga", "botón", "uniforme", "pijama",
-    "baño", "casco", "gafas", "lentes", "anillo", "collar", "reloj",
+    "casco", "gafas", "lentes", "anillo", "collar",
   ],
   nature: [
     "naturaleza", "árbol", "flor", "planta", "hoja", "rama", "raíz", "hierba", "césped", "semilla", "bosque",
     "selva", "río", "lago", "mar", "océano", "playa", "arena", "piedra", "roca", "tierra", "suelo", "barro",
     "montaña", "colina", "valle", "cielo", "sol", "luna", "estrella", "nube", "lluvia", "nieve", "viento",
-    "tormenta", "trueno", "rayo", "niebla", "hielo", "fuego", "clima", "tiempo", "mundo", "campo", "isla",
+    "tormenta", "trueno", "rayo", "niebla", "hielo", "fuego", "clima", "campo", "isla",
   ],
   home: [
     "casa", "hogar", "piso", "apartamento", "habitación", "cuarto", "sala", "salón", "cocina", "dormitorio",
@@ -143,7 +143,7 @@ const LEMMAS: Record<string, string[]> = {
   feelings: [
     "amor", "odio", "miedo", "temor", "alegría", "tristeza", "ira", "rabia", "orgullo", "vergüenza",
     "sorpresa", "esperanza", "celos", "ánimo", "humor", "calma", "estrés", "emoción", "sentimiento",
-    "feliz", "triste", "enojado", "enfadado", "contento", "nervioso", "preocupado", "solo", "cansado",
+    "feliz", "triste", "enojado", "enfadado", "contento", "nervioso", "preocupado", "cansado",
   ],
   time: [
     "tiempo", "hora", "minuto", "segundo", "día", "noche", "mañana", "tarde", "semana", "mes", "año",
@@ -159,6 +159,7 @@ const LEMMAS: Record<string, string[]> = {
     "móvil", "ordenador", "computadora", "pantalla", "cámara", "radio", "televisión", "lámpara", "espejo",
     "mesa", "silla", "cama", "puerta", "ventana", "pared", "suelo", "techo", "escalera", "coche", "bicicleta",
     "barco", "avión", "tren", "dinero", "moneda", "billete", "tarjeta", "bolígrafo", "lápiz", "cuaderno",
+    "luz",
     "periódico", "revista", "mapa", "maleta", "paraguas", "gafas", "anillo", "collar", "regalo", "juguete",
     "pelota", "arma", "herramienta", "máquina", "motor", "rueda", "piedra", "palo", "cuerda", "cadena",
     "botón", "aguja", "hilo", "tela", "jabón", "toalla", "cepillo", "peine", "medicina", "pastilla",
@@ -189,7 +190,7 @@ const GLOSS: Record<string, RegExp> = {
   time: /\b(day of the week|month|season|o'clock)\b/,
   things: /\b(object|tool|device|container|machine|instrument|furniture|vehicle|weapon|toy|document|piece of)\b/,
   family: /\b(mother|father|brother|sister|grandmother|grandfather|family)\b/,
-  people: /\b(person|human being)\b/,
+  people: /\b(a person|human being)\b/,
 };
 
 const lemmaIndex = new Map<string, Set<string>>();
@@ -220,24 +221,112 @@ function firstGloss(word: Word): string {
 export function categoriesFor(word: Word): string[] {
   const found = new Set<string>();
   const lemma = word.lemma.toLowerCase();
-  for (const category of lemmaIndex.get(lemma) ?? []) found.add(category);
-  for (const category of themeIndex.get(lemma) ?? []) found.add(category);
-
   const gloss = firstGloss(word);
+  for (const category of lemmaIndex.get(lemma) ?? []) found.add(category);
+  for (const category of themeIndex.get(lemma) ?? []) {
+    const listed = lemmaIndex.get(lemma)?.has(category);
+    const glossHit = GLOSS[category]?.test(gloss);
+    if (listed || glossHit) found.add(category);
+  }
   for (const [category, pattern] of Object.entries(GLOSS)) {
-    if (category === "animals" && word.pos !== "noun") continue;
-    if (category === "things" && word.pos !== "noun") continue;
+    if (word.pos !== "noun" && word.pos !== "adjective") continue;
     if (pattern.test(gloss)) found.add(category);
   }
 
   if (word.pos === "verb") found.add("actions");
-  if (word.pos === "adjective" || /\b(colou?r|red|blue|green|yellow|black|white)\b/.test(gloss)) found.add("describing");
+  if (word.pos === "adjective") found.add("describing");
   if (word.pos === "number") found.add("numbers");
   if (["determiner", "pronoun", "preposition", "conjunction", "interjection"].includes(word.pos)) {
     found.add("small");
   }
 
   if (lemma === "cosa" || lemma === "objeto" || lemma === "artículo") found.add("things");
+  if (found.has("family")) found.add("people");
+
+  const blocked: Record<string, string[]> = {
+    café: ["places"],
+    llave: ["places", "travel"],
+    tienda: ["places"],
+    vista: ["places", "nature"],
+    dirección: ["places"],
+    consejo: ["things"],
+    cámara: ["things"],
+    cuenta: ["food"],
+    especial: ["food"],
+    carta: ["food"],
+    caja: ["food"],
+    mesa: ["food"],
+    basura: ["food", "home"],
+    precio: ["food"],
+    bolsa: ["food"],
+    papa: ["food"],
+    carne: ["food"],
+    seguro: ["body", "health"],
+    cita: ["body", "health"],
+    cuarto: ["home"],
+    soportar: ["nature"],
+    botella: ["nature"],
+    gato: ["travel"],
+    puerta: ["work", "travel", "school"],
+    ventana: ["work", "travel"],
+    piso: ["work"],
+    pared: ["work"],
+    escalera: ["work"],
+    jefe: ["school"],
+    oficina: ["school"],
+    reunión: ["school"],
+    silla: ["school", "food"],
+    salón: ["school"],
+    luz: ["travel"],
+    habitación: ["travel"],
+    solo: ["feelings"],
+    nervioso: ["feelings"],
+    común: ["places"],
+    rubia: ["places"],
+    callejero: ["places"],
+    bajado: ["places"],
+    tour: ["places"],
+    anónimo: ["things"],
+    escritura: ["things"],
+    histórico: ["things"],
+    verdadero: ["people"],
+    nacido: ["people"],
+    cuchillo: ["food"],
+    plato: ["food"],
+    vaso: ["food"],
+    pasillo: ["food", "travel"],
+    comido: ["food"],
+    reserva: ["food"],
+    raíz: ["food"],
+    recibo: ["food"],
+    rob: ["food"],
+    cuchara: ["food"],
+    tiempo: ["nature"],
+    puente: ["nature"],
+    grado: ["nature", "school"],
+    mapa: ["nature"],
+    chaqueta: ["nature"],
+    miro: ["nature"],
+    toalla: ["nature"],
+    toco: ["nature"],
+    carolina: ["nature"],
+    gorra: ["nature"],
+    mochila: ["nature"],
+    linterna: ["nature"],
+    bastón: ["nature"],
+    nivel: ["work"],
+    metro: ["work"],
+    techo: ["work"],
+    arena: ["work"],
+    chiflado: ["work"],
+    correo: ["school"],
+    contraseña: ["school"],
+    pantalla: ["school"],
+    espejo: ["travel"],
+    aceite: ["travel"],
+    faro: ["travel"],
+  };
+  for (const category of blocked[lemma] ?? []) found.delete(category);
 
   return WORD_CATEGORIES.map((category) => category.id).filter((id) => found.has(id));
 }

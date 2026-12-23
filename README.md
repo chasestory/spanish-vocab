@@ -7,7 +7,7 @@ Spanish vocabulary for Chase, an English speaker. The deck is the **5,000** most
 | | Count |
 |---|---|
 | Lemmas | 5,000 |
-| With a short example sentence | 4,934 |
+| With a short example sentence | 4,889 |
 | Nouns (2,989 of them have gender and an article) | 3,001 |
 | Verbs | 1,051 |
 | Adjectives | 522 |
@@ -125,7 +125,7 @@ Settings → **Export JSON**. On the other device, Settings → **Merge a file**
 ## Gaps
 
 - Frequency is conversational subtitle Spanish, not a balanced written corpus. Names and English fragments were removed; a few odd entries remain (`había`, `escucho`, `probando`, `ponerle`, `hermandad`, `hope`) because Wiktionary gives that exact string its own gloss.
-- 4,934 of 5,000 lemmas have a short example sentence. Wiktionary supplies a sentence for some; Tatoeba fills most of the rest. About 66 rare or fragmentary lemmas still have none. Tatoeba lines stay out of `words.json` so that file can remain CC BY-SA.
+- 4,889 of 5,000 lemmas have a short example sentence. Wiktionary supplies a sentence for some; Tatoeba fills most of the rest. Lookalike matches and vulgar lines were dropped, so some rare lemmas still have none. Tatoeba lines stay out of `words.json` so that file can remain CC BY-SA.
 - `ser`/`ir` shared forms are split 50/50. A form that is also its own word (`fuera`, “outside”) keeps its own card, so those verb counts are a bit low.
 - Vosotros is included. Rioplatense `vos` is not.
 - Listening uses whatever Spanish voice the browser has. iOS has one; some desktops do not, and the choice buttons still work.

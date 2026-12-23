@@ -44,6 +44,11 @@ describe("word categories", () => {
     expect(categoriesFor(byLemma.get("pienso")!)).not.toContain("animals");
     expect(categoriesFor(byLemma.get("cobarde")!)).not.toContain("animals");
     expect(categoriesFor(byLemma.get("eso")!)).not.toContain("things");
+    expect(categoriesFor(byLemma.get("gato")!)).not.toContain("travel");
+    expect(categoriesFor(byLemma.get("papa")!)).not.toContain("food");
+    expect(categoriesFor(byLemma.get("soportar")!)).not.toContain("nature");
+    expect(categoriesFor(byLemma.get("café")!)).not.toContain("places");
+    expect(categoriesFor(byLemma.get("cuarto")!)).not.toContain("home");
     const covered = words.filter((word) => categoriesFor(word).length > 0).length;
     expect(covered).toBeGreaterThan(2400);
   });

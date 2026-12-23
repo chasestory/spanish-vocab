@@ -29,11 +29,30 @@ DEST = OUT / "word-examples.json"
 
 TOKEN_RE = re.compile(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+")
 BAD_PHRASE = re.compile(
-    r"\b(fuck|shit|bitch|cunt|nigger|faggot|joder|coño|mierda|puto|puta|"
-    r"pendejo|pendeja|cabrón|cabron|gilipollas|maricón|maricon|chingar|"
-    r"chingada|verga|polla|follar)\b",
+    r"\b("
+    r"fuck\w*|shit\w*|bitch|cunt|nigger|faggot|fags?|whore\w*|slut\w*|"
+    r"dick|cock|pussy|damn|hell|"
+    r"joder|jod\w*|coño\w*|mierda\w*|put[oa]s?|putita\w*|"
+    r"pendejo\w*|pendeja\w*|cabr[oó]n\w*|gilipollas|maric[oó]n\w*|"
+    r"chinga\w*|verga\w*|polla|follar|follad\w*|carajo|cojones|diablos|"
+    r"hijueputa|hijoputa"
+    r")\b",
     re.I,
 )
+# These deck lemmas are themselves vulgar. A sentence that uses them is not
+# a suitable learner example, even when the match is real.
+# Verb lookalikes that are ordinary nouns or adjectives, not uses of the verb.
+VERB_LOOKALIKES = {
+    "lindar": {"linda", "lindas", "lindo", "lindos"},
+    "datar": {"dato", "datos", "data"},
+    "largar": {"larga", "largas", "largo", "largos"},
+}
+
+SKIP_EXAMPLE_LEMMAS = {
+    "puta", "puto", "putas", "coño", "joder", "jodido", "jodidamente",
+    "mierda", "cabrón", "cabron", "gilipollas", "pendejo", "verga",
+    "carajo", "cojones", "follar", "cagar", "maricón", "maricon", "jódete",
+}
 CLOSED_POS = {
     "determiner",
     "pronoun",
@@ -63,7 +82,7 @@ IRREGULAR_FORMS = {
     "querer": "quiero quieres quiere queremos queréis quieren quería querían quise quisiste quiso quisimos quisieron quiera quieras quieran queriendo querido",
     "venir": "vengo vienes viene venimos venís vienen venía venían vine viniste vino vinimos vinieron venga vengas vengan viniendo venido ven",
     "ver": "veo ves ve vemos veis ven veía veías veían vi viste vio vimos vieron vea veas vean viendo visto",
-    "dar": "doy das da damos dais dan daba daban di diste dio dimos dieron dé des den dando dado",
+    "dar": "doy das da damos dais dan daba daban di diste dio dimos dieron dé des den dando dado date",
     "oír": "oigo oyes oye oímos oís oyen oía oían oí oíste oyó oyendo oído",
     "salir": "salgo sales sale salimos salís salen salía salían salí salió saliendo salido sal",
 }
@@ -188,22 +207,60 @@ def allowed_forms(word: dict) -> set[str]:
     if pos == "adjective":
         return adjective_forms(lemma)
     if pos == "noun":
-        return pluralize(lemma)
-    return {lemma, *pluralize(lemma)}
+        forms = pluralize(lemma)
+    else:
+        forms = {lemma, *pluralize(lemma)}
+    # Gender pairs such as solo/sola and largo/larga, even when the deck tags the lemma as a noun or adverb.
+    if lemma.endswith("o") and len(lemma) > 2:
+        feminine = lemma[:-1] + "a"
+        forms |= {feminine, feminine + "s"}
+    return forms
 
 
-def sentence_hits(word: dict, toks: list[str], forms: set[str]) -> bool:
+def sentence_hits(word: dict, raw_toks: list[str], owner: dict[str, str], owner_fold: dict[str, str]) -> bool:
+    """Accept a sentence only when a token is owned by this lemma.
+
+    Ownership prefers the most frequent deck word that can form the token, so
+    lookalikes such as larga/largar, diste/distar, and Mónica/mónico do not match.
+    A capitalized token after the first word is treated as a name.
+    """
     lemma = word["lemma"].lower()
-    folded_forms = {fold(form) for form in forms}
-    for tok in toks:
-        low = tok.lower()
-        if low in forms or fold(low) in folded_forms:
+    for index, raw in enumerate(raw_toks):
+        low = raw.lower()
+        # A capitalized token is a name unless it is the lemma itself or a verb form at the start of the sentence.
+        if raw[:1].isupper() and low != lemma and not (index == 0 and word["pos"] == "verb"):
+            continue
+        if word["pos"] == "verb" and low in VERB_LOOKALIKES.get(lemma, set()):
+            continue
+        claimed = owner.get(low)
+        folded_owner = owner_fold.get(fold(low))
+        if claimed == lemma:
+            # "tenias" belongs to tenia only as an unaccented spelling; tener owns tenías.
+            if low != lemma and folded_owner and folded_owner != lemma:
+                continue
             return True
-        if word["pos"] == "verb" and len(lemma) > 3 and simplemma.lemmatize(low, lang="es") == lemma:
-            stem = lemma[:-2] if lemma.endswith(("ar", "er", "ir")) else lemma
-            if len(stem) >= 3 and fold(low).startswith(fold(stem)[:3]):
-                return True
+        if claimed is None and folded_owner == lemma and fold(low) == fold(lemma):
+            return True
     return False
+
+
+def build_owners(words: list[dict]) -> tuple[dict[str, str], dict[str, str]]:
+    ranked = sorted(words, key=lambda word: word["rank"])
+    owner: dict[str, str] = {}
+    owner_fold: dict[str, str] = {}
+    # A headword keeps its own spelling, even when a more frequent word can inflect to it.
+    for word in ranked:
+        lemma = word["lemma"].lower()
+        owner.setdefault(lemma, lemma)
+    for word in ranked:
+        lemma = word["lemma"].lower()
+        for form in allowed_forms(word):
+            owner.setdefault(form, lemma)
+            owner_fold.setdefault(fold(form), lemma)
+    for word in ranked:
+        lemma = word["lemma"].lower()
+        owner_fold.setdefault(fold(lemma), lemma)
+    return owner, owner_fold
 
 
 def main() -> None:
@@ -231,7 +288,7 @@ def main() -> None:
                 continue
             if BAD_PHRASE.search(text):
                 continue
-            spa[sid] = {"es": text, "by": user, "toks": [tok.lower() for tok in tokens(text)]}
+            spa[sid] = {"es": text, "by": user, "raw": tokens(text), "toks": [tok.lower() for tok in tokens(text)]}
     print(f"  candidate Spanish sentences: {len(spa):,}", flush=True)
 
     print("scanning Tatoeba links…", flush=True)
@@ -303,6 +360,7 @@ def main() -> None:
             "unknown": unknown,
             "strict": spanish_ok(es) and english_ok(en),
             "toks": row["toks"],
+            "raw": row["raw"],
         }
         kept += 1
         seen = set()
@@ -340,9 +398,13 @@ def main() -> None:
                     break
         return value
 
+    owner, owner_fold = build_owners(words)
     examples: dict[str, dict] = {}
     missed: list[str] = []
     for word in words:
+        if word["lemma"].lower() in SKIP_EXAMPLE_LEMMAS:
+            missed.append(word["lemma"])
+            continue
         forms = allowed_forms(word)
         pool: list[dict] = []
         seen_ids: set[int] = set()
@@ -352,7 +414,12 @@ def main() -> None:
                     continue
                 seen_ids.add(item["tatoeba"])
                 pool.append(item)
-        usable = [item for item in pool if sentence_hits(word, item["toks"], forms)]
+        usable = [
+            item for item in pool
+            if sentence_hits(word, item["raw"], owner, owner_fold)
+            and not BAD_PHRASE.search(item["es"])
+            and not BAD_PHRASE.search(item["en"])
+        ]
         if not usable:
             missed.append(word["lemma"])
             continue
@@ -375,7 +442,7 @@ def main() -> None:
     print(f"wrote {DEST} with {len(examples)} Tatoeba examples", flush=True)
     print(f"still missing: {len(missed)}", flush=True)
     print("sample missing:", ", ".join(missed[:50]), flush=True)
-    for lemma in ("de", "el", "la", "tu", "tú", "casa", "perro", "solar", "rojo", "comer", "ir", "sé", "ayer", "zapato"):
+    for lemma in ("de", "casa", "preocupar", "mónico", "lindar", "largar", "distar", "datar", "parir", "soler", "tenia", "acercar", "puta", "joder"):
         word = next((item for item in words if item["lemma"] == lemma), None)
         if not word:
             continue

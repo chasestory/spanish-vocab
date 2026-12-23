@@ -20,6 +20,13 @@ describe("example sentences", () => {
     expect(isSentenceExample({ es: "X me la come", en: "vulgar", source: "wiktionary" })).toBe(false);
     expect(isSentenceExample({ es: "Tenemos hambre.", en: "We are hungry.", source: "wiktionary" })).toBe(true);
     expect(isSentenceExample({ es: "Está durmiendo.", en: "He's sleeping.", source: "wiktionary" })).toBe(true);
+    expect(isSentenceExample({ es: "Cierra la puta puerta.", en: "Close the fucking door.", source: "wiktionary" })).toBe(false);
+  });
+
+  it("does not fall back to an offensive example", () => {
+    const wiki: Word = { ...base, example: { es: "Cierra la puta puerta.", en: "Close the fucking door.", source: "wiktionary" } };
+    expect(pickExample(wiki, undefined)).toBeUndefined();
+    expect(pickExample(base, { es: "Me has jodido la vida.", en: "You fucked up my life.", source: "tatoeba" })).toBeUndefined();
   });
 
   it("prefers a Wiktionary sentence and otherwise uses Tatoeba", () => {

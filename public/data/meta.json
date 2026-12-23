@@ -2,7 +2,7 @@
   "name": "Raíz",
   "wordCount": 5000,
   "phraseCount": 2000,
-  "withExample": 4934,
+  "withExample": 4889,
   "nounsWithGender": 2989,
   "posCounts": {
     "preposition": 34,
@@ -115,6 +115,6 @@
       "note": "Phrase deck and extra word example sentences. Each line keeps its Tatoeba sentence id and contributor name when the export included one."
     }
   ],
-  "withWiktionaryExample": 1176,
-  "withTatoebaExample": 4929
+  "withWiktionaryExample": 1157,
+  "withTatoebaExample": 4885
 }
