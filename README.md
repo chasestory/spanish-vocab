@@ -7,7 +7,7 @@ Spanish vocabulary for Chase, an English speaker. The deck is the **5,000** most
 | | Count |
 |---|---|
 | Lemmas | 5,000 |
-| With a short Wiktionary example | 1,176 |
+| With a short example sentence | 4,889 |
 | Nouns (2,989 of them have gender and an article) | 3,001 |
 | Verbs | 1,051 |
 | Adjectives | 522 |
@@ -32,7 +32,9 @@ Ranks are **not** hand-assigned. Each rank is the order of summed OpenSubtitles 
 ## Study
 
 - Frequency bands: top 100 / 500 / 1,000 / 2,000 / 3,000 / 5,000, or a custom rank range.
-- Filter by part of speech, irregular verbs, or phrase category.
+- Categories on the main tab bar: animals, places, things, people, family, food, body, clothing, nature, home, work, school, travel, health, feelings, time, actions, describing words, numbers, and small words. Each list is drawn from the 5,000-word deck.
+- Filter by part of speech, irregular verbs, word category, or phrase category.
+- A short example sentence on the word page, and on the study card after the answer.
 - Spaced repetition (an SM-2 variant) with Again, Hard, Good, and Easy.
 - Modes: Spanish → English flip, English → Spanish typing (accent-tolerant, with an on-screen á é í ó ú ñ ü ¿ ¡ bar), multiple choice, and listening via the Web Speech API.
 - Conjugation drill for present, preterite, imperfect, future, conditional, present subjunctive, and imperative. Vosotros can be turned off.
@@ -68,7 +70,7 @@ pip install -r scripts/requirements.txt
 python3 scripts/build_dataset.py
 ```
 
-It writes `public/data/words.json`, `public/data/phrases.json`, and `public/data/meta.json`.
+It writes `public/data/words.json`, `public/data/phrases.json`, and `public/data/meta.json`. Extra Tatoeba examples for the word pages are rebuilt with `python3 scripts/build_word_examples.py`, which writes `public/data/word-examples.json`.
 
 What the script does:
 
@@ -79,6 +81,7 @@ What the script does:
 5. Drops proper names, letter names, misspellings, and anything with no English gloss, then ranks what remains.
 6. Pulls one short bilingual usage example from Wiktionary when one exists. Literary quotations are skipped.
 7. Picks 2,000 short Tatoeba sentence pairs that use common words and labels them with keyword categories.
+8. `build_word_examples.py` matches another short Tatoeba sentence to each lemma, preferring lines that use common words. The app shows a Wiktionary line when it is already a sentence, and otherwise shows the Tatoeba line.
 
 ## Sources and licenses
 
@@ -87,11 +90,11 @@ What the script does:
 | Frequency counts | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) `content/2018/es/es_full.txt`, from [OPUS OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles2018.php) | CC BY-SA 4.0 for the lists (code in that repo is MIT) |
 | Glosses, part of speech, gender, word examples, inflection links | [English Wiktionary](https://en.wiktionary.org) Spanish entries via [kaikki.org](https://kaikki.org/dictionary/Spanish/) | CC BY-SA 3.0 and GFDL. Wiktionary contributors. |
 | Fallback lemmatizer | [simplemma](https://github.com/adbar/simplemma) 2.0 | MIT code; its Spanish lexicon is Wiktionary-derived |
-| Phrases | [Tatoeba](https://tatoeba.org) exports (`spa` sentences, `eng` sentences, `links.csv`) | CC BY 2.0 FR. Each card keeps the Tatoeba sentence id and the contributor name when the export had one. |
+| Phrases and extra word examples | [Tatoeba](https://tatoeba.org) exports (`spa` sentences, `eng` sentences, `links.csv`) | CC BY 2.0 FR. Each card or example keeps the Tatoeba sentence id and the contributor name when the export had one. |
 
-`public/data/words.json` is an adaptation of the CC BY-SA frequency list and Wiktionary, shared under **CC BY-SA 4.0**. `public/data/phrases.json` stays under **Tatoeba’s CC BY 2.0 FR** and is not relicensed as ShareAlike. Application code is MIT; see below.
+`public/data/words.json` is an adaptation of the CC BY-SA frequency list and Wiktionary, shared under **CC BY-SA 4.0**. `public/data/phrases.json` and `public/data/word-examples.json` stay under **Tatoeba’s CC BY 2.0 FR** and are not relicensed as ShareAlike. Application code is MIT; see below.
 
-Changes from the upstream lists: lemmatized and deduplicated, proper names removed, English glosses and gender joined on, example sentences attached where Wiktionary had a short one.
+Changes from the upstream lists: lemmatized and deduplicated, proper names removed, English glosses and gender joined on, Wiktionary examples kept in `words.json`, and Tatoeba example sentences stored separately so the licenses stay distinct.
 
 ## Deploy
 
@@ -122,7 +125,7 @@ Settings → **Export JSON**. On the other device, Settings → **Merge a file**
 ## Gaps
 
 - Frequency is conversational subtitle Spanish, not a balanced written corpus. Names and English fragments were removed; a few odd entries remain (`había`, `escucho`, `probando`, `ponerle`, `hermandad`, `hope`) because Wiktionary gives that exact string its own gloss.
-- 1,176 of 5,000 lemmas have a short example. The rest have no suitable Wiktionary usage example. Tatoeba lines stay in the phrase file so the word file can remain CC BY-SA.
+- 4,889 of 5,000 lemmas have a short example sentence. Wiktionary supplies a sentence for some; Tatoeba fills most of the rest. Lookalike matches and vulgar lines were dropped, so some rare lemmas still have none. Tatoeba lines stay out of `words.json` so that file can remain CC BY-SA.
 - `ser`/`ir` shared forms are split 50/50. A form that is also its own word (`fuera`, “outside”) keeps its own card, so those verb counts are a bit low.
 - Vosotros is included. Rioplatense `vos` is not.
 - Listening uses whatever Spanish voice the browser has. iOS has one; some desktops do not, and the choice buttons still work.

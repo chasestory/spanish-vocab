@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { GenderTag } from "../components/GenderTag.tsx";
 import { useApp } from "../context.tsx";
 import { searchMatch } from "../lib/deck.ts";
+import { displayGloss } from "../lib/display.ts";
 import { isIrregularVerb } from "../lib/conjugate.ts";
 import type { GenderFilter, Pos, Word } from "../lib/types.ts";
 import { POS_LABEL } from "../lib/types.ts";
 
-const ROW = 76;
+const ROW = 88;
 
 export function Browse() {
   const { corpus } = useApp();
@@ -54,7 +55,7 @@ export function Browse() {
         <h1>All {corpus.words.length.toLocaleString()} lemmas</h1>
       </header>
       <input type="search" placeholder="Search café or house" value={query} onChange={(event) => { setQuery(event.target.value); parent.current?.scrollTo(0, 0); setScroll(0); }} />
-      <div className="chips">
+      <div className="chips wrap">
         <button className={`chip${pos === "all" ? " on" : ""}`} type="button" onClick={() => setPos("all")}>All</button>
         {(Object.entries(POS_LABEL) as [Pos, string][]).map(([id, label]) => (
           <button key={id} className={`chip${pos === id ? " on" : ""}`} type="button" onClick={() => setPos(id)}>{label}</button>
@@ -95,7 +96,7 @@ function WordRow({ word, top }: { word: Word; top: number }) {
       <span className="rank">{word.rank}</span>
       <span>
         <b>{word.lemma}</b>
-        <small>{word.gloss}</small>
+        <small>{displayGloss(word)}</small>
       </span>
       {word.pos === "noun" ? <GenderTag gender={word.gender} article={word.article} /> : <small>{word.pos}</small>}
     </Link>

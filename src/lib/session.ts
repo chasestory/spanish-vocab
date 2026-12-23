@@ -9,6 +9,7 @@ import {
   type Person,
   type Tense,
 } from "./conjugate.ts";
+import { categoryById } from "./categories.ts";
 import { phraseMatches, wordMatches } from "./deck.ts";
 import type { CardState } from "./srs.ts";
 import type { Filters, Phrase, StudyMode, Word } from "./types.ts";
@@ -106,7 +107,8 @@ export function selectionSummary(filters: Filters): string {
   const band = filters.band === "custom" ? `ranks ${filters.rankMin}–${filters.rankMax}` : `top ${filters.band}`;
   const themeNames = filters.themes.map((id) => themeById(id)?.title).filter(Boolean);
   const extra = sets.includes("themes") && themeNames.length ? themeNames.slice(0, 2).join(", ") : "";
-  return [names.join(" · "), sets.includes("words") || sets.includes("verbs") || sets.includes("gender") ? band : "", extra]
+  const category = filters.wordCategory && filters.wordCategory !== "all" ? categoryById(filters.wordCategory)?.title : "";
+  return [names.join(" · "), sets.includes("words") || sets.includes("verbs") || sets.includes("gender") ? band : "", extra, category]
     .filter(Boolean)
     .join(" · ");
 }

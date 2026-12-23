@@ -2,7 +2,7 @@
   "name": "Raíz",
   "wordCount": 5000,
   "phraseCount": 2000,
-  "withExample": 1176,
+  "withExample": 4889,
   "nounsWithGender": 2989,
   "posCounts": {
     "preposition": 34,
@@ -93,7 +93,7 @@
     "Closed-class words such as el, la, se, and hay stay as their own cards.",
     "Proper names, letter names, misspellings, and tokens with no English gloss were removed before ranking.",
     "Rank 1 is the most frequent remaining lemma. Ranks are this order, not a hand-made list.",
-    "Example sentences inside words.json are English Wiktionary usage examples (CC BY-SA). Phrase cards are Tatoeba (CC BY 2.0 FR)."
+    "Wiktionary usage examples stay in words.json (CC BY-SA). Extra short example sentences live in word-examples.json and come from Tatoeba (CC BY 2.0 FR)."
   ],
   "sources": [
     {
@@ -112,7 +112,9 @@
       "name": "Tatoeba",
       "url": "https://tatoeba.org",
       "license": "CC BY 2.0 FR",
-      "note": "Phrase deck. Each card keeps its Tatoeba sentence id and contributor name when the export included one."
+      "note": "Phrase deck and extra word example sentences. Each line keeps its Tatoeba sentence id and contributor name when the export included one."
     }
-  ]
+  ],
+  "withWiktionaryExample": 1157,
+  "withTatoebaExample": 4885
 }

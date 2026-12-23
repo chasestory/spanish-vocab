@@ -30,7 +30,7 @@ export function Saved() {
             const item = corpus.byId.get(card.id);
             const title = item ? (isWord(item) ? item.lemma : item.es) : card.id.replace(/^(prep|pron|theme|gram|conj|gender):/, "");
             const gloss = item ? (isWord(item) ? item.gloss : item.en) : "";
-            const to = item && isWord(item) ? `/word/${encodeURIComponent(item.id)}` : "/explore";
+            const to = item && isWord(item) ? `/word/${encodeURIComponent(item.id)}` : "/categories";
             return (
               <Link key={card.id} className="hit" to={to}>
                 <span className="rank">{card.lapses}</span>

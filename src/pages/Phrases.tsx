@@ -21,7 +21,7 @@ export function Phrases() {
         <h1>Everyday lines</h1>
         <p className="lede">{corpus.phrases.length.toLocaleString()} short lines that use common words.</p>
       </header>
-      <div className="chips">
+      <div className="chips wrap">
         {CATEGORIES.map((item) => (
           <button key={item.id} className={`chip${category === item.id ? " on" : ""}`} type="button" onClick={() => setCategory(item.id)}>{item.label}</button>
         ))}

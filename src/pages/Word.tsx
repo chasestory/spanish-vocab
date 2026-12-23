@@ -5,6 +5,8 @@ import { useApp } from "../context.tsx";
 import { lessonForLemma } from "../data/grammar.ts";
 import { conjugate } from "../lib/conjugate.ts";
 import { isWord } from "../lib/corpus.ts";
+import { cachedCategories, categoryById } from "../lib/categories.ts";
+import { exampleSourceLabel } from "../lib/examples.ts";
 import { GENDER_NOTES } from "../lib/morphology.ts";
 
 export function WordPage() {
@@ -19,9 +21,10 @@ export function WordPage() {
   const paradigm = word.pos === "verb" ? conjugate(word.lemma) : null;
   const lesson = lessonForLemma(word.lemma);
   const note = GENDER_NOTES[word.lemma];
+  const categories = cachedCategories(word);
   return (
     <div className="page">
-      <Link className="back" to="/words">Words</Link>
+      <Link className="back" to="/categories">Categories</Link>
       <header className="card study-card">
         <div className="row">
           <GenderTag gender={word.gender} article={word.article} />
@@ -43,7 +46,17 @@ export function WordPage() {
           <blockquote className="example">
             <p>{word.example.es}</p>
             <p className="en">{word.example.en}</p>
+            {exampleSourceLabel(word.example) && <p className="source">{exampleSourceLabel(word.example)}</p>}
           </blockquote>
+        )}
+        {categories.length > 0 && (
+          <div className="chips wrap">
+            {categories.map((id) => {
+              const category = categoryById(id);
+              if (!category) return null;
+              return <Link key={id} className="chip" to={`/categories/${id}`}>{category.title}</Link>;
+            })}
+          </div>
         )}
         <div className="row">
           <button className={`btn star${starred ? " on" : ""}`} type="button" onClick={() => void toggleStar(word.id)}>{starred ? "Starred" : "Star"}</button>

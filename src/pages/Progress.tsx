@@ -49,19 +49,18 @@ export function Progress() {
       </header>
       <section className="panel">
         <h2>Last four weeks</h2>
-        <div className="band-list">
+        <div className="week-chart" role="img" aria-label="Reviews over the last 28 days">
           {days.map((day) => {
             const fromReviews = reviews.filter((review) => localDate(new Date(review.ts)) === day);
             const stat = activity[day] ?? { reviews: fromReviews.length, correct: fromReviews.filter((review) => review.correct).length };
             return (
-              <div className="band" key={day}>
-                <span>{day.slice(5)}</span>
-                <div className="track" aria-hidden="true"><i style={{ width: `${Math.min(100, stat.reviews * 8)}%` }} /></div>
-                <span className="muted">{stat.reviews}</span>
+              <div className="week-col" key={day} title={`${day}: ${stat.reviews}`}>
+                <i style={{ height: `${Math.min(100, stat.reviews * 8)}%` }} />
               </div>
             );
           })}
         </div>
+        <p className="muted">{days.filter((day) => (activity[day]?.reviews ?? 0) > 0).length} days with reviews</p>
       </section>
       {byPos.length > 0 && (
         <section className="panel">

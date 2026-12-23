@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell.tsx";
 import { AppProvider } from "./context.tsx";
 import { Browse } from "./pages/Browse.tsx";
+import { Categories, CategoryDetail } from "./pages/Categories.tsx";
 import { Explore } from "./pages/Explore.tsx";
 import { Grammar, GrammarLesson } from "./pages/Grammar.tsx";
 import { Home } from "./pages/Home.tsx";
@@ -27,6 +28,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/study" element={<Study />} />
             <Route path="/explore" element={<Explore />} />
+            <Route path="/categories" element={<Categories />} />
+            <Route path="/categories/:id" element={<CategoryDetail />} />
             <Route path="/progress" element={<Progress />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/words" element={<Browse />} />

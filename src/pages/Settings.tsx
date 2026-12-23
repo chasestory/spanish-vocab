@@ -111,13 +111,13 @@ export function Settings() {
         <h1>Settings</h1>
       </header>
       <section className="panel stack">
-        <div className="toggle">
+        <label className="toggle">
           <div>
             <strong>Spain Spanish</strong>
             <div className="muted">Shows vosotros. Off is Latin America and hides it.</div>
           </div>
           <input type="checkbox" checked={settings.region === "spain"} onChange={(event) => patch({ region: event.target.checked ? "spain" : "latam" })} />
-        </div>
+        </label>
         <label className="field">Daily goal
           <input type="number" min={5} max={200} value={settings.dailyGoal} onChange={(event) => patch({ dailyGoal: Number(event.target.value) })} />
         </label>
@@ -181,7 +181,7 @@ export function Settings() {
       </section>
       <section className="panel">
         <h2>Sources</h2>
-        <p className="muted">{corpus.meta.wordCount.toLocaleString()} lemmas, {corpus.meta.phraseCount.toLocaleString()} phrases, {corpus.meta.withExample.toLocaleString()} with a Wiktionary example.</p>
+        <p className="muted">{corpus.meta.wordCount.toLocaleString()} lemmas, {corpus.meta.phraseCount.toLocaleString()} phrases, {corpus.words.filter((word) => word.example).length.toLocaleString()} with an example sentence.</p>
         <ul>
           {corpus.meta.sources?.map((source) => (
             <li key={source.name} style={{ marginBottom: 8 }}>

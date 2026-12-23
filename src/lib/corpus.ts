@@ -1,4 +1,5 @@
-import type { CorpusMeta, Phrase, Word } from "./types.ts";
+import { attachExamples } from "./examples.ts";
+import type { CorpusMeta, Example, Phrase, Word } from "./types.ts";
 
 export interface Corpus {
   words: Word[];
@@ -21,11 +22,13 @@ async function fetchJson<T>(path: string): Promise<T> {
 }
 
 async function fetchCorpus(): Promise<Corpus> {
-  const [words, phrases, meta] = await Promise.all([
+  const [rawWords, phrases, meta, extras] = await Promise.all([
     fetchJson<Word[]>("data/words.json"),
     fetchJson<Phrase[]>("data/phrases.json"),
     fetchJson<CorpusMeta>("data/meta.json"),
+    fetchJson<Record<string, Example>>("data/word-examples.json").catch(() => ({})),
   ]);
+  const words = attachExamples(rawWords, extras);
   const byId = new Map<string, Word | Phrase>();
   for (const word of words) byId.set(word.id, word);
   for (const phrase of phrases) byId.set(phrase.id, phrase);

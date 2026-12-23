@@ -22,6 +22,7 @@ import {
   type StudyCard,
 } from "../lib/session.ts";
 import { THEME_GROUPS, THEMES } from "../data/themes.ts";
+import { categoryById, WORD_CATEGORIES } from "../lib/categories.ts";
 import { CATEGORIES, POS_LABEL, type Filters, type Pos, type StudyMode, type StudySet } from "../lib/types.ts";
 
 const MODES: { id: StudyMode; label: string }[] = [
@@ -211,6 +212,9 @@ export function Study() {
         <p className="eyebrow">Study</p>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h1 style={{ fontSize: "1.6rem" }}>{index + 1} of {steps?.length}</h1>
+          {app.filters.wordCategory && app.filters.wordCategory !== "all" && (
+            <span className="chip">{categoryById(app.filters.wordCategory)?.title}</span>
+          )}
           <button className="btn ghost" type="button" onClick={() => setPhase("done")}>End</button>
         </div>
       </header>
@@ -258,13 +262,19 @@ export function Study() {
             <div className={`verdict ${verdict.result}`}>
               {verdict.result === "correct" && "That’s it."}
               {verdict.result === "accent" && `Almost. The spelling is ${verdict.suggestion}.`}
-              {verdict.result === "wrong" && `Answer: ${verdict.suggestion ?? expectedOf(card, step.presentation)[0]}`}
+              {verdict.result === "wrong" && `Answer: ${verdict.suggestion ?? expectedOf(card, step.presentation)[0]?.split(";")[0]}`}
             </div>
           )}
           {show && (card.kind === "pronoun" || card.kind === "grammar" || card.kind === "prep") && (
             <p className="muted">{card.kind === "prep" ? card.entry.contrast || card.entry.example : card.kind === "pronoun" ? card.exercise.explain : card.question.explain}</p>
           )}
           {show && step.presentation === "reveal" && <p className="gloss">{englishOf(card)}</p>}
+          {show && card.kind === "word" && card.word.example && (
+            <blockquote className="example compact">
+              <p>{card.word.example.es}</p>
+              <p className="en">{card.word.example.en}</p>
+            </blockquote>
+          )}
           {show && (card.kind === "word" || card.kind === "theme") && (
             <details className="mood">
               <summary>See more</summary>
@@ -278,6 +288,7 @@ export function Study() {
           <AccentBar onInsert={insert} />
           <input
             ref={inputRef}
+            type="text"
             value={typed}
             autoCapitalize="off"
             autoCorrect="off"
@@ -427,8 +438,9 @@ function MatchBoard(props: {
 }
 
 const PRESETS: { id: string; title: string; detail: string; patch: Partial<Filters> }[] = [
-  { id: "quick", title: "Quick mix", detail: "Common words, mixed cards", patch: { sets: ["words"], band: 500, mode: "mix", irregularOnly: false, poses: [], gender: "all", pool: "deck", source: "words" } },
-  { id: "verbs", title: "Verbs", detail: "Type a conjugated form", patch: { sets: ["verbs"], band: 1000, mode: "type", irregularOnly: true, poses: ["verb"], pool: "deck" } },
+  { id: "quick", title: "Quick mix", detail: "Common words, mixed cards", patch: { sets: ["words"], band: 500, mode: "mix", irregularOnly: false, poses: [], gender: "all", pool: "deck", source: "words", wordCategory: "all" } },
+  { id: "verbs", title: "Verbs", detail: "Type a conjugated form", patch: { sets: ["verbs"], band: 1000, mode: "type", irregularOnly: true, poses: ["verb"], pool: "deck", wordCategory: "all" } },
+  { id: "categories", title: "A category", detail: "Animals, places, food, and more", patch: { sets: ["words"], band: 5000, mode: "mix", pool: "deck", source: "words" } },
   { id: "themes", title: "Themes", detail: "Rooms, food, travel, and more", patch: { sets: ["themes"], themes: [], mode: "mix", pool: "deck" } },
   { id: "grammar", title: "Grammar", detail: "A short lesson, then a few questions", patch: { sets: ["grammar"], mode: "choice", pool: "deck" } },
 ];
@@ -455,9 +467,16 @@ function Setup({ filters, onChange, onStart }: { filters: Filters; onChange: (ne
       </header>
       <section className="stack">
         {PRESETS.map((item) => (
-          <button key={item.id} className={`pick${preset === item.id ? " on" : ""}`} type="button" onClick={() => choose(item.id, item.patch)}>
-            <span><b>{item.title}</b><small>{item.detail}</small></span>
-          </button>
+          item.id === "categories" ? (
+            <Link key={item.id} className="pick" to="/categories">
+              <span><b>{item.title}</b><small>{item.detail}</small></span>
+              <span>›</span>
+            </Link>
+          ) : (
+            <button key={item.id} className={`pick${preset === item.id ? " on" : ""}`} type="button" onClick={() => choose(item.id, item.patch)}>
+              <span><b>{item.title}</b><small>{item.detail}</small></span>
+            </button>
+          )
         ))}
         <button className={`pick${preset === "mine" ? " on" : ""}`} type="button" onClick={() => { setPreset("mine"); }}>
           <span><b>My words</b><small>Only the ones you starred</small></span>
@@ -481,6 +500,15 @@ function Setup({ filters, onChange, onStart }: { filters: Filters; onChange: (ne
               <label className="field">To rank<input type="number" min={1} max={5000} value={filters.rankMax} onChange={(event) => onChange({ ...filters, rankMax: Number(event.target.value) })} /></label>
             </div>
           )}
+          <p className="muted">Category. Leave this on All to include every topic.</p>
+          <div className="chips wrap">
+            <button className={`chip${(filters.wordCategory || "all") === "all" ? " on" : ""}`} type="button" onClick={() => onChange({ ...filters, wordCategory: "all" })}>All</button>
+            {WORD_CATEGORIES.map((category) => (
+              <button key={category.id} className={`chip${filters.wordCategory === category.id ? " on" : ""}`} type="button" onClick={() => onChange({ ...filters, sets: filters.sets.includes("words") ? filters.sets : [...filters.sets, "words"], wordCategory: category.id, band: 5000 })}>
+                {category.title}
+              </button>
+            ))}
+          </div>
           <p className="muted">Word types. Leave these off to include every type.</p>
           <div className="chips">
             {poses.map(([pos, label]) => {

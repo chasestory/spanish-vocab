@@ -4,7 +4,7 @@ const KEY = "raiz.intro";
 const STEPS = [
   { title: "Tap Start", body: "Today mixes words that are due with a few new ones. One button is enough." },
   { title: "Say how it felt", body: "Again means you missed it and will see it soon. Easy means you knew it. Hard and Good sit in between." },
-  { title: "The rest is in Explore", body: "Words, themes, verbs, and grammar live there. Your progress stays on this phone." },
+  { title: "Find words by category", body: "Open Categories for animals, places, food, and the rest. Search is there too. Progress stays on this phone." },
 ];
 
 export function Intro() {

@@ -1,4 +1,5 @@
 import { foldAccents } from "./answer.ts";
+import { wordInCategory } from "./categories.ts";
 import { isIrregularVerb } from "./conjugate.ts";
 import type { CardState } from "./srs.ts";
 import type { Filters, Phrase, Word } from "./types.ts";
@@ -20,6 +21,7 @@ export function wordMatches(word: Word, filters: Filters): boolean {
   if (filters.gender && filters.gender !== "all" && word.pos === "noun") {
     if (word.gender !== filters.gender && word.gender !== "mf") return false;
   }
+  if (filters.wordCategory && filters.wordCategory !== "all" && !wordInCategory(word, filters.wordCategory)) return false;
   return true;
 }
 

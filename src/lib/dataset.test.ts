@@ -5,6 +5,7 @@ import type { Phrase, Word } from "./types.ts";
 
 const words = JSON.parse(readFileSync(new URL("../../public/data/words.json", import.meta.url), "utf8")) as Word[];
 const phrases = JSON.parse(readFileSync(new URL("../../public/data/phrases.json", import.meta.url), "utf8")) as Phrase[];
+const extras = JSON.parse(readFileSync(new URL("../../public/data/word-examples.json", import.meta.url), "utf8")) as Record<string, { es: string; en: string; source: string; tatoeba: number }>;
 
 describe("shipped dataset", () => {
   it("has 5,000 ranked lemmas and about 2,000 phrases", () => {
@@ -49,12 +50,44 @@ describe("shipped dataset", () => {
     expect(kinds.skipped).toBeLessThan(15);
   });
 
+  it("ships Tatoeba example sentences for most lemmas without mixing licenses into words.json", () => {
+    const ids = new Set(words.map((word) => word.id));
+    const extraIds = Object.keys(extras);
+    expect(extraIds.length).toBeGreaterThan(3500);
+    for (const id of extraIds) {
+      expect(ids.has(id)).toBe(true);
+      expect(extras[id]?.es.length).toBeGreaterThan(3);
+      expect(extras[id]?.en.length).toBeGreaterThan(3);
+      expect(extras[id]?.source).toBe("tatoeba");
+      expect(extras[id]?.tatoeba).toBeGreaterThan(0);
+    }
+    const covered = words.filter((word) => word.example || extras[word.id]).length;
+    expect(covered).toBeGreaterThan(4800);
+    expect(words.find((word) => word.lemma === "casa")?.example).toBeUndefined();
+    expect(extras.casa?.es.toLowerCase()).toContain("casa");
+    const banned = /\b(puta|puto|putas|coño|joder|jod\w*|mierda|verga|carajo|gilipollas|pendejo)\b/i;
+    for (const word of words) {
+      if (word.example) expect(banned.test(`${word.example.es} ${word.example.en}`), word.lemma).toBe(false);
+    }
+    for (const example of Object.values(extras)) {
+      expect(banned.test(`${example.es} ${example.en}`)).toBe(false);
+    }
+    expect(extras["mónico"]).toBeUndefined();
+    expect(extras.lindar).toBeUndefined();
+    expect(extras.tenia).toBeUndefined();
+    expect(extras.largar?.es.toLowerCase()).toContain("larg");
+    expect(extras.distar?.es.toLowerCase()).toMatch(/dista/);
+    expect(extras.parir?.es.toLowerCase()).toMatch(/par/);
+  });
+
   it("ships categorized Tatoeba phrases", () => {
+    const banned = /\b(puta|puto|putas|coño|joder|jod\w*|mierda|verga|carajo|gilipollas|pendejo)\b/i;
     for (const phrase of phrases) {
       expect(phrase.es.length).toBeGreaterThan(0);
       expect(phrase.en.length).toBeGreaterThan(0);
       expect(phrase.category.length).toBeGreaterThan(0);
       expect(phrase.tatoeba).toBeGreaterThan(0);
+      expect(banned.test(`${phrase.es} ${phrase.en}`), phrase.id).toBe(false);
     }
   });
 });
