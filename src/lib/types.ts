@@ -14,6 +14,8 @@ export interface Example {
   es: string;
   en: string;
   source?: string;
+  tatoeba?: number;
+  by?: string;
 }
 
 export interface Word {
@@ -66,6 +68,7 @@ export interface Filters {
   gender: GenderFilter;
   themes: string[];
   sets: StudySet[];
+  wordCategory: string;
 }
 
 export interface Settings {
@@ -153,6 +156,7 @@ export const defaultFilters: Filters = {
   gender: "all",
   themes: [],
   sets: ["words"],
+  wordCategory: "all",
 };
 
 export const defaultMeta = (): MetaState => ({

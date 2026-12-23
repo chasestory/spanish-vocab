@@ -5,6 +5,7 @@ import type { Phrase, Word } from "./types.ts";
 
 const words = JSON.parse(readFileSync(new URL("../../public/data/words.json", import.meta.url), "utf8")) as Word[];
 const phrases = JSON.parse(readFileSync(new URL("../../public/data/phrases.json", import.meta.url), "utf8")) as Phrase[];
+const extras = JSON.parse(readFileSync(new URL("../../public/data/word-examples.json", import.meta.url), "utf8")) as Record<string, { es: string; en: string; source: string; tatoeba: number }>;
 
 describe("shipped dataset", () => {
   it("has 5,000 ranked lemmas and about 2,000 phrases", () => {
@@ -47,6 +48,23 @@ describe("shipped dataset", () => {
     expect(kinds.irregular).toBeGreaterThan(40);
     expect(kinds.stem + kinds.spelling + kinds.irregular).toBeGreaterThan(80);
     expect(kinds.skipped).toBeLessThan(15);
+  });
+
+  it("ships Tatoeba example sentences for most lemmas without mixing licenses into words.json", () => {
+    const ids = new Set(words.map((word) => word.id));
+    const extraIds = Object.keys(extras);
+    expect(extraIds.length).toBeGreaterThan(3500);
+    for (const id of extraIds) {
+      expect(ids.has(id)).toBe(true);
+      expect(extras[id]?.es.length).toBeGreaterThan(3);
+      expect(extras[id]?.en.length).toBeGreaterThan(3);
+      expect(extras[id]?.source).toBe("tatoeba");
+      expect(extras[id]?.tatoeba).toBeGreaterThan(0);
+    }
+    const covered = words.filter((word) => word.example || extras[word.id]).length;
+    expect(covered).toBeGreaterThan(4800);
+    expect(words.find((word) => word.lemma === "casa")?.example).toBeUndefined();
+    expect(extras.casa?.es.toLowerCase()).toContain("casa");
   });
 
   it("ships categorized Tatoeba phrases", () => {
